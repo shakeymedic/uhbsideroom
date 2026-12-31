@@ -26,22 +26,101 @@
   <div class="site-title"><img class="site-logo" src="../emevidence-logo.png" alt="EM Evidence logo" width="48" height="48">
   <h1>ED side-room prioritisation</h1>
   </div>
-  <p class="sub">For emergency departments in England · Who gets the side room first when rooms run out · Based on NIPCM (England) v3 and Appendix 11 v1.1 (Mar 2026), checked 31 Dec 2026</p>
+  <p class="sub">For emergency departments in England · Who gets the side room first when rooms run out · Based on NIPCM v3.1 (Oct 2026), the NHS England isolation prioritisation tool and Appendix 11 v1.1 (Mar 2026)</p>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Sections">
-  <button role="tab" id="tab-ladder" aria-controls="ladder" aria-selected="true">Priorities</button>
+  <button role="tab" id="tab-nhs" aria-controls="nhs" aria-selected="true">NHS tool</button>
+  <button role="tab" id="tab-ladder" aria-controls="ladder" aria-selected="false" tabindex="-1">ED priorities</button>
   <button role="tab" id="tab-two" aria-controls="two" aria-selected="false" tabindex="-1">Two patients, one room</button>
   <button role="tab" id="tab-thresholds" aria-controls="thresholds" aria-selected="false" tabindex="-1">How suspicious?</button>
   <button role="tab" id="tab-deisolate" aria-controls="deisolate" aria-selected="false" tabindex="-1">De-isolate &amp; clean</button>
-  <button role="tab" id="tab-nhs" aria-controls="nhs" aria-selected="false" tabindex="-1">NHS tool</button>
   <button role="tab" id="tab-evidence" aria-controls="evidence" aria-selected="false" tabindex="-1">Evidence &amp; sources</button>
 </nav>
 
 <main>
 
+<!-- ============ NHS TOOL ============ -->
+<section id="nhs" role="tabpanel" aria-labelledby="tab-nhs">
+  <h2>NHS England isolation prioritisation tool</h2>
+  <p class="muted small">Version 1.0, October 2024, with NHS England's step-by-step guide. NIPCM v3.1 §1.1 and §2.1 point to it for prioritising isolation rooms. No patient details are entered here.</p>
+  <ul class="notes">
+    <li><b>Never use it for a suspected HCID.</b> Follow your Trust's HCID pathway.</li>
+    <li>It scores the risk from one infected or colonised patient to the patients around them: probability × impact. It gives a risk level, not a decision.</li>
+    <li>Use it as a team (IPC, medical, nursing, operations, facilities), with clinical judgement and local factors: your patient population, demand and how many rooms you have.</li>
+    <li>Before you start, check the room type the infection needs (Appendix 11, see <a href="#ladder" class="tab-link" data-tab="tab-ladder">ED priorities</a>) and NIPCM §1.1 and §2.1.</li>
+  </ul>
+
+  <div class="calc">
+    <h3>Probability <span class="muted">(stops at the first "No")</span></h3>
+    <ol class="prob-qs" id="prob-qs">
+      <li data-no="Very low"><span>Is the patient population at risk of further exposure to this pathogen?</span>
+        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span>
+        <details class="consider"><summary>Consider</summary><ul>
+          <li>The patient's history: previous infection, previous and current treatment.</li>
+          <li>Whether other patients in the area are likely to be infected or colonised already.</li>
+          <li>Person-to-person spread, or spread from the environment (water, dust, linen).</li>
+          <li>Symptoms that spread it more easily: coughing, sneezing, diarrhoea, vomiting.</li>
+          <li>How much exposure there really is (for example appropriately treated pulmonary TB, community legionella).</li>
+        </ul></details></li>
+      <li data-no="Low"><span>Is the patient population susceptible to this pathogen?</span>
+        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span>
+        <details class="consider"><summary>Consider</summary><ul>
+          <li>Immunosuppression, cognition or physical impairment, vaccination or immunity of nearby patients.</li>
+          <li>Higher-risk specialties and areas (respiratory, neonatal, ICU, renal, cystic fibrosis, burns).</li>
+          <li>Age, comorbidity, acuity, invasive devices, implants, transplants, and medicines such as antibiotics, steroids and chemotherapy.</li>
+          <li>Whether it is a known healthcare-associated infection, or an emerging or re-emerging threat.</li>
+        </ul></details></li>
+      <li data-no="Moderate"><span>Is this pathogen highly transmissible, does it have features that help it spread or survive in the environment, can it be widely spread, or is it antimicrobial resistant?</span>
+        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span>
+        <details class="consider"><summary>Consider</summary><ul>
+          <li>Main route (contact, droplet, airborne) and how easily it spreads.</li>
+          <li>Diarrhoea and vomiting, coughing and sneezing, rash, skin shedding.</li>
+          <li>Spores, biofilm or long survival in the environment (for example C. difficile, Candida auris).</li>
+          <li>Antimicrobial resistance, and known sources such as sinks, toilets, shared equipment and touch points.</li>
+        </ul></details></li>
+      <li data-no="High" data-yes="Very high"><span>Is transmission of this pathogen likely?</span>
+        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span>
+        <details class="consider"><summary>Consider</summary><ul>
+          <li>How likely other patients in the area, or across the site, are to become infected or colonised.</li>
+          <li>Whether it causes outbreaks and sustained person-to-person spread.</li>
+          <li>How long the patient will stay infectious.</li>
+        </ul></details></li>
+    </ol>
+    <p class="result-line">Probability: <output id="prob-out">not yet answered</output></p>
+
+    <h3>Impact <span class="muted">(2 to 4 questions; the next one depends on your answer)</span></h3>
+    <ol class="prob-qs" id="imp-qs"></ol>
+    <p class="result-line">Impact: <output id="imp-out">not yet answered</output></p>
+
+    <p class="result-line big">Overall risk: <output id="risk-out">answer both parts</output></p>
+    <button type="button" class="reset" id="reset">Clear</button>
+  </div>
+
+  <div class="table-wrap">
+  <table class="matrix" id="matrix">
+    <caption>Risk scoring matrix (probability and impact)</caption>
+    <thead><tr><th scope="col">Probability ↓ / Impact →</th><th scope="col">Very low</th><th scope="col">Low</th><th scope="col">Moderate</th><th scope="col">High</th><th scope="col">Very high</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Very low</th><td>Very low</td><td>Low</td><td>Low</td><td>Moderate</td><td>Moderate</td></tr>
+      <tr><th scope="row">Low</th><td>Low</td><td>Low</td><td>Moderate</td><td>Moderate</td><td>Moderate</td></tr>
+      <tr><th scope="row">Moderate</th><td>Low</td><td>Moderate</td><td>Moderate</td><td>High</td><td>High</td></tr>
+      <tr><th scope="row">High</th><td>Moderate</td><td>Moderate</td><td>High</td><td>High</td><td>Very high</td></tr>
+      <tr><th scope="row">Very high</th><td>Moderate</td><td>High</td><td>High</td><td>Very high</td><td>Very high</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>After scoring</h3>
+  <ul class="notes">
+    <li><b>Isolation recommended? Yes or No</b> is the team's decision. The tool does not make it.</li>
+    <li>Record the reasons, the review date and the de-isolation date in the notes and at handover (NIPCM §2.1).</li>
+    <li>Keep reassessing, including when to de-isolate. Review single-room use at least daily.</li>
+    <li>When patients compete for one room, compare their risk levels with IPC. Giving the room to the higher risk is this sheet's suggestion: the tool itself does not rank patients.</li>
+  </ul>
+</section>
+
 <!-- ============ PRIORITIES ============ -->
-<section id="ladder" role="tabpanel" aria-labelledby="tab-ladder">
+<section id="ladder" role="tabpanel" aria-labelledby="tab-ladder" hidden>
 
   <div class="key-boxes">
     <div class="key-box key-box--warn">
@@ -58,6 +137,7 @@
     </div>
   </div>
 
+  <p class="lede"><b>Room type</b> (negative pressure, single en-suite, high-risk settings only) and <b>RPE</b> come from NIPCM Appendix 11. <b>The order of priorities is expert opinion</b> from three evidence reviews: there is no national pathogen ranking. When patients compete for a room, score them with the <a href="#nhs" class="tab-link" data-tab="tab-nhs">NHS tool</a> and decide with IPC.</p>
   <p class="hint">Tap a priority for the full lists, room, PPE and notes.</p>
 
   <!-- Priority 1 -->
@@ -173,7 +253,7 @@
           <li><b>Meningococcal disease</b> (or meningitis of unknown cause / septicaemia) and <b>invasive group A strep</b></li>
           <li><b>Pertussis · diphtheria</b> (risk to infants and unvaccinated contacts)</li>
           <li><b>CPE</b> known or high risk. Top of this priority if incontinent, with wounds or uncontrolled secretions.</li>
-          <li><b>Candida auris</b>‡ · <b>crusted scabies</b>†</li>
+          <li><b>Candidozyma (Candida) auris</b>‡ · <b>crusted scabies</b>†</li>
           <li><b>Mpox</b> without respiratory symptoms, severe disease or extensive lesions</li>
           <li><b>PVL S. aureus</b> (single en-suite)</li>
         </ul>
@@ -198,7 +278,7 @@
       <span class="prio-head"><span class="prio-title">Respiratory viruses</span><span class="prio-action">Room if free; otherwise cohort same confirmed virus, ≥1 m apart.</span></span>
       <ul class="prio-points">
         <li><b>Influenza, COVID-19, RSV</b>: rapid test early, then cohort</li>
-        <li><b>Move up</b> if AGP (NIV, high-flow), uncontrolled cough or can't mask</li>
+        <li><b>Move up</b> if an AGP is planned, uncontrolled cough or can't mask</li>
         <li>Other droplet infections (mumps, rubella, adenovirus, Mycoplasma etc.)</li>
       </ul>
     </summary>
@@ -216,7 +296,7 @@
         <ul>
           <li>Single room if free; otherwise cohort by confirmed pathogen: ≥1 m apart, door or bay closed, FRSM on patients.</li>
           <li>Rapid PCR/POCT early. Untested: a spare room while waiting, then move on the result.</li>
-          <li>Move up to a single room if AGP (NIV, high-flow O₂), uncontrolled cough, or cannot mask or comply (delirium, dementia, young child).</li>
+          <li>Move up to a single room if an AGP is planned, uncontrolled cough, or cannot mask or comply (delirium, dementia, young child). NIPCM §2.5 lists the AGPs, for example open suctioning beyond the oropharynx and sputum induction. NIV and high-flow oxygen are not on the list: follow local policy for those.</li>
           <li>Never cohort unconfirmed or different infections, immunosuppressed patients, or patients unlikely to comply. Mixed cohorts only under a Board-assured preparedness plan.</li>
         </ul>
       </div>
@@ -297,7 +377,7 @@
 
   <section class="panel">
     <h2>Triage screen</h2>
-    <p>Fever + rash · vomiting/diarrhoea · cough + TB risk · travel · previous MDRO/CPE · hospital stay abroad. Mask anyone with respiratory symptoms. Isolate on suspicion, not on the result.</p>
+    <p>Assess infection risk on arrival (NIPCM §1.1, §2.1): diarrhoea, vomiting, unexplained rash, fever or respiratory symptoms · previous MDRO (for example MRSA, CPE) · an inpatient stay in any hospital in the UK or abroad, or a known link to a CPE carrier · known or suspected infection or colonisation. Also ask about TB risk factors and travel. Mask anyone with respiratory symptoms if tolerated and safe. Isolate on suspicion, not on the result.</p>
   </section>
 </section>
 
@@ -307,15 +387,16 @@
   <p>Apply in order. Both patients keep the precautions their infection needs.</p>
   <ol class="rules">
     <li><b>Clinical safety first.</b> Resuscitation and visibility come before isolation. Isolated patients get less contact and more supportive-care failures.</li>
-    <li><b>Match the room to the need.</b> Airborne suspects need a closed door away from the waiting area. Enteric cases gain most from an en-suite. Two rooms, one en-suite: the en-suite goes to the enteric case.</li>
-    <li><b>Higher priority is allocated the room.</b> 2 before 3, 3 before 4, and so on. Priority 1 (HCID) follows its own pathway.</li>
-    <li><b>Same priority: likelihood × consequence.</b> Likely MDR-TB before probable drug-sensitive TB. Vomiting or incontinent norovirus before continent C. difficile.</li>
-    <li><b>Who cannot be contained?</b> Uncontrolled cough, incontinence, draining wound, AGP, cannot mask, cannot comply.</li>
-    <li><b>Who can be cohorted?</b> Allocate the room to the patient whose infection cannot be cohorted (unconfirmed, no matching bay). PCR-confirmed flu can go to the flu bay.</li>
+    <li><b>Suspected HCID?</b> Not this process: HCID pathway, and never the NHS tool.</li>
+    <li><b>Match the room to the need</b> (Appendix 11). Airborne suspects need a closed door away from the waiting area. Enteric cases gain most from an en-suite. Two rooms, one en-suite: the en-suite goes to the enteric case.</li>
+    <li><b>Who raises the risk of spread?</b> NIPCM §2.1: when single rooms are limited, prioritise infectious patients whose condition increases transmission, such as excessive cough or an MDRO. Also incontinence, draining wound, AGP, cannot mask, cannot comply.</li>
+    <li><b>Score both with the <a href="#nhs" class="tab-link" data-tab="tab-nhs">NHS tool</a></b>, for the patients around them in your ED. Compare the overall risk levels with IPC. The tool gives a risk level, not a decision.</li>
+    <li><b>Still level?</b> Use the <a href="#ladder" class="tab-link" data-tab="tab-ladder">ED priorities</a> (expert opinion) and likelihood × consequence: likely MDR-TB before probable drug-sensitive TB; vomiting or incontinent norovirus before continent C. difficile.</li>
+    <li><b>Who can be cohorted?</b> NIPCM §2.1: cohort only two or more patients with the same confirmed infection, unless a Board-assured preparedness plan covers mixed cohorts. Never cohort immunosuppressed patients or those unlikely to comply with others who have different infections. Allocate the room to the patient who cannot be cohorted.</li>
     <li><b>Who leaves the room soonest?</b> If one patient's rapid test is due within the hour, keep them masked and apart until the result.</li>
     <li><b>Plan for the patient remaining in the main department.</b> Oncology, transplant, pregnant, neonatal or unvaccinated children nearby lower the threshold to isolate. Plan their space, precautions and neighbours.</li>
-    <li><b>Free a room.</b> Review current occupants: de-isolate anyone cleared, resolved, non-infectious or Priority 6; move patients waiting for beds to wards.</li>
-    <li><b>Document and escalate.</b> Record the decision and review date in the notes and handover. Escalate to the site manager and IPC/microbiology. Incident report if a Priority 2 patient cannot be isolated.</li>
+    <li><b>Free a room.</b> NIPCM: review single-room use at least daily. De-isolate anyone cleared, resolved or non-infectious; move patients waiting for beds to wards.</li>
+    <li><b>Document and escalate.</b> NIPCM §2.1: record placement decisions and the infection risk in the notes and at handover, with review and de-isolation dates. Escalate to the site manager and IPC/microbiology. Incident report if a patient needing airborne isolation cannot be isolated.</li>
   </ol>
 </section>
 
@@ -378,67 +459,11 @@
 </section>
 
 <!-- ============ NHS TOOL ============ -->
-<section id="nhs" role="tabpanel" aria-labelledby="tab-nhs" hidden>
-  <h2>NHS England Isolation Prioritisation Tool (v1.0, Oct 2024)</h2>
-  <ul class="notes">
-    <li>Scores risk = probability × impact for one pathogen in one patient population. It does not rank pathogens and does not decide.</li>
-    <li>"Isolation recommended? Yes/No" is a manual entry, then free text for reasoning, review date and de-isolation date.</li>
-    <li>Meant for a multidisciplinary team (IPC, medical, nursing, operations, facilities). <b>Never for a suspected HCID.</b></li>
-    <li>Use it when two patients at the same priority both need a room, when the organism isn't on the priorities list, or to document a decision.</li>
-  </ul>
-
-  <div class="calc">
-    <h3>Probability <span class="muted">(stop at the first "No")</span></h3>
-    <ol class="prob-qs" id="prob-qs">
-      <li data-no="Very low"><span>Population at risk of further exposure?</span>
-        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span></li>
-      <li data-no="Low"><span>Susceptible?</span>
-        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span></li>
-      <li data-no="Moderate"><span>Highly transmissible, environmentally persistent, widely spread or antimicrobial-resistant?</span>
-        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span></li>
-      <li data-no="High" data-yes="Very high"><span>Transmission likely?</span>
-        <span class="yn"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">No</button></span></li>
-    </ol>
-    <p class="result-line">Probability: <output id="prob-out">not yet answered</output></p>
-
-    <h3>Impact <span class="muted">(up to 4 questions)</span></h3>
-    <ul class="notes">
-      <li>Severe disease after exposure?</li>
-      <li>Significant number of the wider population susceptible or at risk?</li>
-      <li>Negative effect on current service and future capacity?</li>
-      <li>Effective treatment and controls in place or possible?</li>
-    </ul>
-    <p class="muted small">This sheet does not say how the four impact answers combine into a level, so choose the impact level the team agrees.</p>
-    <label class="select-label">Impact level
-      <select id="impact">
-        <option value="">Choose…</option>
-        <option>Very low</option><option>Low</option><option>Moderate</option><option>High</option><option>Very high</option>
-      </select>
-    </label>
-    <p class="result-line big">Overall risk: <output id="risk-out">answer both parts</output></p>
-    <button type="button" class="reset" id="reset">Reset</button>
-  </div>
-
-  <div class="table-wrap">
-  <table class="matrix" id="matrix">
-    <caption>Risk matrix</caption>
-    <thead><tr><th scope="col">Probability ↓ / Impact →</th><th scope="col">Very low</th><th scope="col">Low</th><th scope="col">Moderate</th><th scope="col">High</th><th scope="col">Very high</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Very low</th><td>Very low</td><td>Low</td><td>Low</td><td>Moderate</td><td>Moderate</td></tr>
-      <tr><th scope="row">Low</th><td>Low</td><td>Low</td><td>Moderate</td><td>Moderate</td><td>Moderate</td></tr>
-      <tr><th scope="row">Moderate</th><td>Low</td><td>Moderate</td><td>Moderate</td><td>High</td><td>High</td></tr>
-      <tr><th scope="row">High</th><td>Moderate</td><td>Moderate</td><td>High</td><td>High</td><td>Very high</td></tr>
-      <tr><th scope="row">Very high</th><td>Moderate</td><td>High</td><td>High</td><td>Very high</td><td>Very high</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p>Highest overall risk is allocated the room first. Assessment must be ongoing and include de-isolation.</p>
-</section>
 
 <!-- ============ EVIDENCE ============ -->
 <section id="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
   <h2>Status of this guidance</h2>
-  <p>NIPCM and Appendix 11 give the room type for each infection but no national pathogen-by-pathogen priority order. The NHS England Isolation Prioritisation Tool ranks by risk, not by pathogen. The priorities here are a synthesis of three evidence reviews: consensus, not mandated. Trust IPC policy overrides this sheet; ask IPC or on-call microbiology if unsure.</p>
+  <p>NIPCM §2.1 says isolation facilities should be prioritised by the known or suspected infectious agent, using Appendix 11 and the NHS England isolation prioritisation tool, with the IPC team's advice when single rooms are short. This sheet is built on those. Appendix 11 gives the room type for each infection; the NHS tool scores risk for one patient and their neighbours. Neither gives a national pathogen-by-pathogen order, so the ED priorities and thresholds here come from three evidence reviews: consensus, not mandated. Trust IPC policy overrides this sheet; ask IPC or on-call microbiology if unsure.</p>
 
   <h2>Where the sources disagree</h2>
   <div class="table-wrap">
@@ -453,6 +478,7 @@
       <tr><td>De-isolation timing</td><td>One review uses "&gt;48 h of antibiotics" for pneumococcal disease.</td><td>App 11 wording: "established on appropriate antimicrobial treatment"; clinical team decides.</td></tr>
       <tr><td>Room engineering</td><td>One review quotes US CDC values (12 air changes/h, −2.5 Pa).</td><td>Use NIPCM and Trust estates figures.</td></tr>
       <tr><td>Scottish v English App 11</td><td>One review cites Scottish App 11 (v4.0, R1/R2/R3). English App 11 (v1.1) uses "negative pressure isolation room/suite" v "single en-suite room".</td><td>English App 11 v1.1 used.</td></tr>
+      <tr><td>NHS tool risk matrix</td><td>The tool's published matrix and its spreadsheet formula disagree in two cells. The formula reads the matrix with probability and impact swapped, so Low probability with Very high impact gives High (matrix: Moderate), and Very high probability with Low impact gives Moderate (matrix: High).</td><td>The published matrix is used. Tell IPC if your score falls in one of those cells.</td></tr>
       <tr><td>Neutropenia</td><td>Ranked last by one review, "conditional" by another.</td><td>Parallel priority (expert opinion). NIPCM ch.2 only says not to cohort immunosuppressed patients with other infections; it gives no rank for protective isolation.</td></tr>
     </tbody>
   </table>
@@ -467,14 +493,14 @@
   </ul>
 
   <h2>Sources reviewed</h2>
-  <p>NHS England NIPCM home page (v3, updated 28 July 2026) · Chapter 1 SICPs, §1.1 patient placement · Chapter 2 TBPs, §2.1–2.5 · Appendix 11: optimal patient placement and RPE, v1.1 (March 2026) · NHS England HCAI compendium · UKHSA <i>Clostridioides difficile infection: how to deal with the problem</i> (v3.1, interim update April 2026) · NHS England National IPC Isolation Prioritisation Tool (v1.0, Oct 2024) · Prioritising Scarce Side Rooms for Suspected or Confirmed Infection in the UK ED: Evidence Review (Sept 2026) · Prioritising Single-Room Isolation: A Rapid Literature Review with GRADE-style Certainty Assessment (30 Sept 2026) · Evidence-Based Prioritisation of Single-Room Isolation in UK EDs (undated). The three reviews are not official guidance.</p>
+  <p>NHS England National infection prevention and control manual (NIPCM) for England, v3.1 (26 Oct 2026): §1.1 and §2.1 patient placement, §2.3 care environment, §2.4 PPE, §2.5 AGPs · Appendix 11: optimal patient placement and RPE, v1.1 (March 2026) · NHS England National IPC isolation prioritisation tool, v1.0 (Oct 2024; file PRN01702 v2) and its step-by-step user guide · NHS England IPC A to Z pathogen resource (v4.4, Dec 2026) · NHS England HCAI compendium (v21, April 2026) · UKHSA <i>Clostridioides difficile infection: how to deal with the problem</i> (v3.1, interim update April 2026) · Prioritising Scarce Side Rooms for Suspected or Confirmed Infection in the UK ED: Evidence Review (Sept 2026) · Prioritising Single-Room Isolation: A Rapid Literature Review with GRADE-style Certainty Assessment (30 Sept 2026) · Evidence-Based Prioritisation of Single-Room Isolation in UK EDs (undated). The three reviews are not official guidance.</p>
   <p><b>Not a substitute for clinical judgement, Trust IPC policy, or advice from IPC, microbiology or the UKHSA health protection team.</b></p>
 </section>
 
 </main>
 
 <footer class="site-footer">
-  <p>General version, adapted from a draft written for one Trust (Oct 2026). Educational aid, not official guidance: your Trust&#39;s IPC policy, clinical judgement and IPC advice override this tool. Review by Dec 2027.</p>
+  <p>General version, adapted from a draft written for one Trust (Oct 2026). Educational aid, not official guidance: your Trust&#39;s IPC policy, clinical judgement and IPC advice override this tool. Checked against NIPCM v3.1 and the NHS tool on 31 Dec 2026. Review by Dec 2027.</p>
   <p>A cognitive aid from <a href="https://emevidence.org" target="_blank" rel="noopener">emevidence.org</a>. No patient data is entered or stored.</p>
 </footer>
 
