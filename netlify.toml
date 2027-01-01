@@ -9,3 +9,23 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     # frame-ancestors lets emevidence.org show the tool in its in-page viewer
     Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'none'; object-src 'none'; frame-ancestors 'self' https://emevidence.org https://www.emevidence.org"
+
+# The general (non-Trust) version now has its own address.
+[[redirects]]
+  from = "/generic/*"
+  to = "https://side-room-prioritisation.netlify.app/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/generic"
+  to = "https://side-room-prioritisation.netlify.app/"
+  status = 301
+  force = true
+
+# Build tooling, not part of the site
+[[redirects]]
+  from = "/pdf-build/*"
+  to = "/404"
+  status = 404
+  force = true

@@ -273,3 +273,7 @@ caption { text-align: left; font-weight: 600; padding: 6px 0; }
 .prob-qs li.disabled .consider { display: none; }
 
 .lede { margin: 8px 0 12px; }
+li.why { list-style: none; margin-left: -1em; padding: 6px 8px; background: var(--callout-bg); border-left: 3px solid var(--callout-border); border-radius: 4px; }
+details.unofficial { margin-top: 16px; border: 1px dashed var(--border); border-radius: 6px; padding: 8px 12px; background: var(--surface); }
+details.unofficial summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.pdf-download a { font-weight: 600; }

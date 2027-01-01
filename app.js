@@ -168,7 +168,12 @@
         if (probability && impact) {
             const r = LEVELS.indexOf(probability);
             const c = LEVELS.indexOf(impact);
-            riskOut.textContent = MATRIX[r][c];
+            const shown = MATRIX[r][c];
+            // The NHS spreadsheet's formula reads the matrix with impact as rows (as ECDC's
+            // source matrix does), so it gives a different answer in the two asymmetric cells.
+            const sheet = MATRIX[c][r];
+            riskOut.textContent = shown === sheet ? shown
+                : shown + ' on the published matrix; the NHS spreadsheet shows ' + sheet + '. Discuss with IPC.';
             matrixCells[r].querySelectorAll('td')[c].classList.add('hit');
         } else {
             riskOut.textContent = 'answer both parts';
