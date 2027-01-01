@@ -1,4 +1,4 @@
-// Tabs and the NHS England risk-matrix lookup. No data leaves the page.
+// Tabs and the NHS England isolation prioritisation tool. No data leaves the page.
 (function () {
     'use strict';
 
@@ -31,9 +31,17 @@
     const fromHash = tabs.find(t => '#' + t.getAttribute('aria-controls') === location.hash);
     if (fromHash) selectTab(fromHash, false);
 
-    // --- Risk matrix (A8 of the aide-memoire) ---
+    // Links that open another tab
+    document.querySelectorAll('.tab-link').forEach(a => {
+        a.addEventListener('click', e => {
+            const t = document.getElementById(a.dataset.tab);
+            if (t) { e.preventDefault(); selectTab(t, true); window.scrollTo(0, 0); }
+        });
+    });
+
+    // --- NHS England isolation prioritisation tool (v1.0, Oct 2024) ---
     const LEVELS = ['Very low', 'Low', 'Moderate', 'High', 'Very high'];
-    // rows = probability, columns = impact
+    // The tool's published risk scoring matrix: rows = probability, columns = impact
     const MATRIX = [
         ['Very low', 'Low', 'Low', 'Moderate', 'Moderate'],
         ['Low', 'Low', 'Moderate', 'Moderate', 'Moderate'],
@@ -42,13 +50,101 @@
         ['Moderate', 'High', 'High', 'Very high', 'Very high']
     ];
 
+    // Impact questions and the "consider" prompts from NHS England's step-by-step guide
+    const IMPACT_Q = {
+        severe: {
+            text: 'Will disease following exposure be severe in the patient population?',
+            consider: ['Whether exposed patients who become infected or colonised will become ill, and how ill.',
+                'Whether some could die.', 'The level and type of care infected patients would need.']
+        },
+        wider: {
+            text: 'Are a significant number of the wider patient population susceptible or at risk?',
+            consider: ['The types of care provided on this site.', 'How likely direct or indirect spread across the site is.',
+                'Patient groups at increased risk.', 'How many cases there could be if it spreads.']
+        },
+        service: {
+            text: 'Will this pathogen have a negative impact on current service provision and expected future capacity?',
+            consider: ['Seasonal infection, or an expected rise in other infections.', 'Cases already on site.',
+                'Whether more cases would disrupt routine care.', 'Whether there is enough isolation capacity.']
+        },
+        controls: {
+            text: 'Are effective treatment and controls in place or possible?',
+            consider: ['Effective treatment and vaccination.', 'Engineering controls such as ventilation, and PPE.',
+                'NIPCM measures such as enhanced cleaning.']
+        }
+    };
+    // Decision tree transcribed from the tool's own formulas (Isolation Tool sheet, cells B18 to C22).
+    // Each node names a question; yes/no lead to another node or to an impact level.
+    const IMPACT_TREE = {
+        q: 'severe',
+        yes: { q: 'wider',
+            yes: { q: 'service',
+                yes: { q: 'controls', yes: 'High', no: 'Very high' },
+                no: { q: 'controls', yes: 'Moderate', no: 'High' } },
+            no: { q: 'controls', yes: 'Low', no: 'Moderate' } },
+        no: { q: 'service',
+            yes: { q: 'controls', yes: 'Low', no: 'Moderate' },
+            no: { q: 'controls', yes: 'Very low', no: 'Low' } }
+    };
+
     const qs = Array.from(document.querySelectorAll('#prob-qs > li'));
     const probOut = document.getElementById('prob-out');
+    const impList = document.getElementById('imp-qs');
+    const impOut = document.getElementById('imp-out');
     const riskOut = document.getElementById('risk-out');
-    const impactSel = document.getElementById('impact');
     const matrixCells = document.querySelectorAll('#matrix tbody tr');
     const answers = new Array(qs.length).fill(null);
+    let impAnswers = [];
     let probability = null;
+
+    function el(tag, cls, text) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text) e.textContent = text;
+        return e;
+    }
+
+    function renderImpact() {
+        impList.textContent = '';
+        let node = IMPACT_TREE;
+        let level = null;
+        for (let i = 0; ; i++) {
+            const q = IMPACT_Q[node.q];
+            const li = el('li');
+            li.appendChild(el('span', null, q.text));
+            const yn = el('span', 'yn');
+            ['yes', 'no'].forEach(a => {
+                const b = el('button', null, a === 'yes' ? 'Yes' : 'No');
+                b.type = 'button';
+                b.dataset.a = a;
+                b.setAttribute('aria-pressed', impAnswers[i] === a ? 'true' : 'false');
+                b.addEventListener('click', () => {
+                    impAnswers = impAnswers.slice(0, i);
+                    impAnswers[i] = a;
+                    render();
+                    const again = impList.querySelectorAll('li')[i];
+                    if (again) { const btn = again.querySelector('button[data-a="' + a + '"]'); if (btn) btn.focus(); }
+                });
+                yn.appendChild(b);
+            });
+            li.appendChild(yn);
+            const d = el('details', 'consider');
+            d.appendChild(el('summary', null, 'Consider'));
+            const ul = el('ul');
+            q.consider.forEach(c => ul.appendChild(el('li', null, c)));
+            d.appendChild(ul);
+            li.appendChild(d);
+            impList.appendChild(li);
+
+            const a = impAnswers[i];
+            if (!a) break;
+            const next = node[a];
+            if (typeof next === 'string') { level = next; break; }
+            node = next;
+        }
+        impOut.textContent = level || 'not yet answered';
+        return level;
+    }
 
     function render() {
         // Probability: stop at the first "No"
@@ -57,7 +153,7 @@
         qs.forEach((li, i) => {
             const enabled = !stopped && (i === 0 || answers[i - 1] === 'yes');
             li.classList.toggle('disabled', !enabled);
-            li.querySelectorAll('button').forEach(b => {
+            li.querySelectorAll('.yn button').forEach(b => {
                 b.disabled = !enabled;
                 b.setAttribute('aria-pressed', enabled && answers[i] === b.dataset.a ? 'true' : 'false');
             });
@@ -67,7 +163,7 @@
         });
         probOut.textContent = probability || 'not yet answered';
 
-        const impact = impactSel.value;
+        const impact = renderImpact();
         matrixCells.forEach(tr => tr.querySelectorAll('td').forEach(td => td.classList.remove('hit')));
         if (probability && impact) {
             const r = LEVELS.indexOf(probability);
@@ -80,7 +176,7 @@
     }
 
     qs.forEach((li, i) => {
-        li.querySelectorAll('button').forEach(b => {
+        li.querySelectorAll('.yn button').forEach(b => {
             b.addEventListener('click', () => {
                 answers[i] = b.dataset.a;
                 for (let j = i + 1; j < answers.length; j++) answers[j] = null;
@@ -88,10 +184,9 @@
             });
         });
     });
-    impactSel.addEventListener('change', render);
     document.getElementById('reset').addEventListener('click', () => {
         answers.fill(null);
-        impactSel.value = '';
+        impAnswers = [];
         render();
     });
     render();

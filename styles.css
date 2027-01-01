@@ -264,3 +264,12 @@ caption { text-align: left; font-weight: 600; padding: 6px 0; }
     [role="tabpanel"][hidden] { display: block !important; }
     .prio-points::after { content: none; }
 }
+
+/* "Consider" prompts under each NHS tool question */
+.consider { margin: 4px 0 2px; font-size: 0.92rem; }
+.consider summary { cursor: pointer; color: var(--accent); min-height: 32px; display: inline-flex; align-items: center; }
+.consider ul { margin: 4px 0 8px; padding-left: 20px; }
+.consider li { margin: 2px 0; }
+.prob-qs li.disabled .consider { display: none; }
+
+.lede { margin: 8px 0 12px; }
